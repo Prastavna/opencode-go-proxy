@@ -1,0 +1,13 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit real values.
+
+# Hold the OpenCode key server-side (optional; otherwise the browser sends it).
+# OPENCODE_API_KEY=sk-...
+
+# Require callers to present this token instead of the real key.
+# PROXY_TOKEN=choose-a-long-random-string
+
+# Lock the proxy to your app's origin(s). Unset allows any origin.
+# ALLOWED_ORIGINS=http://localhost:5173,https://your-app.example
+
+# Use the pay-as-you-go Models lane instead of Go.
+# UPSTREAM_ORIGIN=https://opencode.ai/inference/openai

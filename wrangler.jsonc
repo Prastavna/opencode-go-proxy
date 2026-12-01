@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "opencode-go-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  "observability": {
+    "enabled": true
+  },
+  // ALLOWED_ORIGINS is not secret. Uncomment and edit to lock the proxy to your
+  // app's origin(s); leaving it unset allows any origin.
+  "vars": {
+    // "ALLOWED_ORIGINS": "http://localhost:5173,https://your-app.example",
+    // "UPSTREAM_ORIGIN": "https://opencode.ai/inference/openai"
+  }
+}
