@@ -8,7 +8,7 @@ The hosted API (`https://opencode.ai/inference/go/openai/v1`) sends no CORS
 headers, so browser clients fail preflight. Moving the request through a Worker
 on your own origin fixes that without a backend.
 
-## Deploy
+## Deploy to Cloudflare
 
 ```bash
 pnpm install
@@ -56,6 +56,65 @@ mode on a public URL** — anyone who finds it can spend your credits.
 
 Unset allows any origin. This is convenience, not authentication: non-browser
 clients can forge `Origin`.
+
+## Deploy on a VPS
+
+`src/server.ts` runs the same handler on Bun, so the proxy is not tied to
+Cloudflare:
+
+```bash
+pnpm install
+pnpm start          # or: bun src/server.ts
+```
+
+Docker is the reproducible option. The image has no build stage and no
+`node_modules`: Bun runs the TypeScript directly, so it is the base image plus
+about 6 KB of source.
+
+```bash
+docker build -t opencode-go-proxy .
+docker run -d --name opencode-go-proxy --restart unless-stopped \
+  -p 127.0.0.1:8787:8787 \
+  --env-file .env \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  opencode-go-proxy
+```
+
+Put the same variables in `.env` (`PORT`, `OPENCODE_API_KEY`, `PROXY_TOKEN`,
+`ALLOWED_ORIGINS`, `UPSTREAM_ORIGIN`). The container runs as the non-root `bun`
+user and writes nothing, so `--read-only` is safe. Publish it on `127.0.0.1` and
+let Caddy, nginx or Traefik terminate TLS:
+
+```txt
+proxy.example.com {
+	reverse_proxy 127.0.0.1:8787
+	flush_interval -1          # Caddy: do not buffer SSE
+}
+```
+
+The compose equivalent:
+
+```yaml
+services:
+  proxy:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports: ["127.0.0.1:8787:8787"]
+    env_file: [.env]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+```
+
+The base image is ~115 MB because it carries the Bun runtime; almost none of
+that is this code. A host that already has Bun can skip Docker entirely. If you
+add runtime dependencies later, add a `bun install --production` step to the
+Dockerfile — the lockfile is pnpm's and Bun will not use it.
+
+Outside Cloudflare the same warning applies with more force: on a public host,
+never run with `OPENCODE_API_KEY` set and `PROXY_TOKEN` unset. The server prints
+that warning at startup.
 
 ## Configuration
 

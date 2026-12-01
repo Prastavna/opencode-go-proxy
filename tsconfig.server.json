@@ -1,0 +1,10 @@
+{
+  // Typecheck for the Bun entrypoint. Kept separate from the Worker config
+  // because @types/bun and @cloudflare/workers-types disagree about `fetch`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "bun"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["test"]
+}

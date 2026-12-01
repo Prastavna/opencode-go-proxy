@@ -1,0 +1,15 @@
+.git
+.gitignore
+.wrangler
+.dev.vars
+node_modules
+dist
+test
+*.log
+README.md
+Dockerfile
+.dockerignore
+compose.yaml
+tsconfig*.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
